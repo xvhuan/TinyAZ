@@ -2,11 +2,13 @@
 
 手写一个 F，再给它加一横。TinyAZ 会跟着笔迹重新打分，看看它什么时候改口说 E。
 
-[在线手写](https://xvhuan.github.io/TinyAZ/) · [观看演示](https://xvhuan.github.io/TinyAZ/TinyAZ.mp4?v=49) · [下载离线手写板](https://raw.githubusercontent.com/xvhuan/TinyAZ/main/TinyAZ-Pen.html)
+[在线手写](https://xvhuan.github.io/TinyAZ/) · [下载离线手写板](https://raw.githubusercontent.com/xvhuan/TinyAZ/main/TinyAZ-Pen.html)
 
 [识别源码](Hanzi1500.py) · [598 个汉字（UTF-8）](re28.txt) · [实验与模型对比](RESEARCH.md)
 
 把 `TinyAZ-Pen.html` 保存到本地，用浏览器打开即可手写。不需要联网、安装依赖或下载数据集。
+
+页面会按浏览器偏好顺序选择中文或英文，无匹配时使用英文。右上角可以切换语言，浏览器会记住你的选择。写完一笔，地球上的粒子会组成预测字母。
 
 ## 汉字是怎么变成权重的？
 
@@ -51,9 +53,10 @@ EMNIST Letters 测试集：**18,877 / 20,800**，首选准确率 **90.75%**。�
 - `python train.py gzip.zip 1500` 重新训练，生成 `retrained1500.py`。不同浮点环境可能得到不同的汉字组合。
 - `python release.py` 从存档汉字重建五个 GBK 模型，会覆盖对应模型文件。
 - `python build.py` 用现有模型、混淆矩阵和 [页面模板](page.tpl) 重建离线手写板。
+- 修改 [页面组件](web/view.tsx)、样式、交互或粒子效果后，执行 `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm build`。构建会更新模板和离线 HTML。发布到 Pages 时，将 HTML 同步到 `docs/index.html`。
 
 ## 数据与许可
 
-代码使用 [MIT 许可证](LICENSE)，不含演示视频及其音画素材。片头的手写数字识别演示节选自 [Miles Cranmer 的原帖](https://x.com/MilesCranmer/status/2137236204248764563)。
+代码使用 [MIT 许可证](LICENSE)。项目灵感来自 [Miles Cranmer 的手写数字识别实验](https://x.com/MilesCranmer/status/2137236204248764563)。地球轮廓采用 [Natural Earth 陆地数据](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)。
 
 数据集未随仓库分发。数据引用：Cohen 等，[EMNIST: Extending MNIST to handwritten letters](https://doi.org/10.1109/IJCNN.2017.7966217)，IJCNN 2017。

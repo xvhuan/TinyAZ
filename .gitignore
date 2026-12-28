@@ -6,3 +6,4 @@ run*.txt
 retrained*.py
 retrained*.py.csv
 .github-account
+node_modules/

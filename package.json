@@ -1,0 +1,19 @@
+{
+  "name": "tinyaz-pen",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "tsx web/view.tsx && python3 build.py",
+    "check": "tsc --noEmit --strict --jsx react-jsx --module nodenext --target es2022 web/view.tsx && node --check web/recognizer.js && node --check web/globe.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}
