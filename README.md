@@ -2,7 +2,9 @@
 
 手写一个 F，再给它加一横。TinyAZ 会跟着笔迹重新打分，看看它什么时候改口说 E。
 
-[下载离线手写板](https://raw.githubusercontent.com/xvhuan/TinyAZ/main/TinyAZ-Pen.html) · [识别源码](Hanzi1500.py) · [598 个汉字（UTF-8）](re28.txt) · [实验与模型对比](RESEARCH.md)
+[在线手写](https://xvhuan.github.io/TinyAZ/) · [观看演示](https://xvhuan.github.io/TinyAZ/TinyAZ.mp4?v=49) · [下载离线手写板](https://raw.githubusercontent.com/xvhuan/TinyAZ/main/TinyAZ-Pen.html)
+
+[识别源码](Hanzi1500.py) · [598 个汉字（UTF-8）](re28.txt) · [实验与模型对比](RESEARCH.md)
 
 把 `TinyAZ-Pen.html` 保存到本地，用浏览器打开即可手写。不需要联网、安装依赖或下载数据集。
 
@@ -52,4 +54,6 @@ EMNIST Letters 测试集：**18,877 / 20,800**，首选准确率 **90.75%**。�
 
 ## 数据与许可
 
-代码使用 [MIT 许可证](LICENSE)。数据集未随仓库分发。数据引用：Cohen 等，[EMNIST: Extending MNIST to handwritten letters](https://doi.org/10.1109/IJCNN.2017.7966217)，IJCNN 2017。
+代码使用 [MIT 许可证](LICENSE)，不含演示视频及其音画素材。片头的手写数字识别演示节选自 [Miles Cranmer 的原帖](https://x.com/MilesCranmer/status/2137236204248764563)。
+
+数据集未随仓库分发。数据引用：Cohen 等，[EMNIST: Extending MNIST to handwritten letters](https://doi.org/10.1109/IJCNN.2017.7966217)，IJCNN 2017。
