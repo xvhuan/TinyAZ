@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字中有字 · TinyAZ · 手写版</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f4ed;color:#22211e;margin:0;font:15px system-ui,sans-serif}main{width:min(1050px,92%);margin:4vh auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:14px;border-bottom:1px solid #25221d;font:bold 13px monospace;letter-spacing:1px}.seal{background:#b53220;color:white;padding:7px 10px}h1{font:700 clamp(28px,4vw,50px) Georgia,"Songti SC",SimSun,serif;margin:32px 0 10px}p{color:#685e52;line-height:1.6}article{display:grid;grid-template-columns:36% 1fr;gap:22px;margin:24px 0}section{min-width:0;border:1px solid #d6cdc0;padding:17px;background:#fffdf8;border-radius:12px}canvas{width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;background:linear-gradient(#dfd7c9,#dfd7c9) center/1px 100% no-repeat,linear-gradient(#dfd7c9,#dfd7c9) center/100% 1px no-repeat,#f9f6ef;border:1px solid #dfd7c9}button{font:inherit;background:#ece7dc;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;color:inherit}button:hover{background:#e6d7c7}#example{background:#28251f;color:#fff}#mini{width:46px;image-rendering:pixelated;cursor:default;background:#fff}.row{margin:8px 0}.ink{background:#21231f;color:#fff9eb;border:0;padding:20px 23px}code{display:block;font:clamp(12px,1.25vw,15px)/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}#seeds{font:16px/1.6 SimSun,serif;color:#dcccae;word-break:break-all}#seeds span{cursor:pointer}#seeds span:hover,#seeds .on{color:white;background:#bf3c26}#seeds .on{outline:1px solid #ff8063}.ink button{background:#42443e;color:white;font-size:13px}.ink .row{margin:0 0 12px;color:#ded8cb;font:13px monospace}#top{font:bold 48px Georgia;color:#b53220}#runners{letter-spacing:7px;font:bold 23px Georgia}#detail{color:#ffe4be;border-top:1px solid #505047;margin-top:15px;padding-top:13px;font-size:14px}small{color:#716a5e}footer{font-size:13px;color:#6a6257;line-height:1.8}b{font-weight:650}@media(max-width:780px){article{grid-template-columns:1fr}canvas{display:block;max-width:345px;margin:auto}#mini{margin:0}#seeds{font-size:14px}.ink{padding:15px}header{font-size:11px}}
+#plot{background:#fffdf8;cursor:default;border:none;display:block;max-width:330px;margin:auto}aside{border-top:1px solid #c4bcad;padding:20px 0;display:grid;grid-template-columns:40% 1fr;gap:18px;align-items:center}h2{font:700 24px Georgia,serif}#scores div{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:7px;text-align:right;border-top:1px solid #ddd6c8;font:15px monospace}#scores div:nth-child(2){color:#ac341f;font-weight:bold}#scores span:first-child{text-align:left}@media(max-width:780px){aside{grid-template-columns:1fr}}#seeds{font-size:15px}nav{display:flex;flex-wrap:wrap;gap:8px}nav button{flex:1;text-align:left;min-width:135px;border:1px solid #dcd4c8;background:transparent;font-size:14px}nav b{display:block;font:600 20px Georgia;margin-top:5px}nav .active{color:white;background:#a33120;border-color:#a33120}#seeds{font-size:14px}#scroll{max-height:460px;overflow:auto;scrollbar-width:thin}#comparison{margin-top:14px}#comparison .row{border-top:1px solid #e0d9cd;padding-top:8px}#comparison b{font:600 22px Georgia}#comparison .focus{color:#b53220}footer{margin-bottom:32px}#mini{width:38px}#pad{max-width:345px;display:block;margin:auto}#detail{line-height:1.65}button{padding:8px 12px}@media(max-width:650px){.row{gap:4px}nav button{min-width:40%}}nav small{font:10px monospace;color:inherit;opacity:.78}.tools{border-top:1px solid #ddd6c8;padding-top:10px;font-size:14px}.tools button{font-size:13px}input[type=checkbox]{accent-color:#a63021}#status{font-size:13px;line-height:1.5;color:#943524}button:disabled{opacity:.5;cursor:default}#pad{box-sizing:border-box}#mini{border:none}@media(max-width:430px){.row button{font-size:13px;padding:9px}}nav button{min-width:153px}@media(max-width:430px){nav button{min-width:44%;padding:10px;font-size:13px}}@media(max-width:920px){article{grid-template-columns:1fr}}@media(max-width:360px){.tools{font-size:12px}.row button{padding:7px 6px}}#detail{overflow-wrap:anywhere}</style>
+<main><header><span><span class="seal">字中有字</span>　TinyAZ · 手写版</span><span>PYTHON / EMNIST LETTERS</span></header>
+<h1>汉字里的手写字母识别器</h1>
+<p>在方格里写一个英文字母。切换版本可对比预测，百分比来自 EMNIST 测试集。</p>
+<nav id="tabs"></nav><article><section><canvas id="pad" width="392" height="392"></canvas>
+<div class="row"><canvas id="mini" width="28" height="28"></canvas><button id="example">高横 A</button><button id="low">低横 A</button><button id="clear">清空</button></div>
+<div class="row tools"><label><input id="normalize" type="checkbox" checked> 笔迹标准化</label><button id="trace" title="按截图临摹的触边样例">触边 A</button><button id="undo">撤销一笔</button></div>
+<div id="status" role="status"></div><div class="row"><div><small>识别结果</small><div id="top">–</div></div><div><small>其他候选</small><div id="runners">– –</div></div></div><div id="comparison"></div></section>
+<section class="ink"><div class="row"><span id="filename"></span><button id="copy">下载源码</button></div><div id="scroll"><code><span id="before"></span><span id="seeds"></span><span id="after"></span></code></div><div id="detail">点任意一组汉字，查看它对应的字母。</div></section></article>
+<aside><canvas id="plot" width="660" height="660"></canvas><div><h2>离原点最远的字母胜出</h2><p>每个字母都有两个分数，分别作为横、纵坐标。把两个分数平方后相加，再开平方，就是这个点到原点的距离。红线指向第一名。</p><div id="scores"></div><small>距离只用来排名，不代表概率。</small></div></aside><footer>手写板默认先调整宽高与重心，再按笔画覆盖面积缩放。小图显示实际输入。「触边 A」按截图临摹，用于复测缩放效果。关闭标准化可对比原版。<br>每张卡片的百分比均为该版本在 EMNIST Letters 官方 20,800 张测试图片上的首选准确率。测试集每类 800 张，手写板表现受笔迹和缩放影响。<br>下载的 Python 源码含推理和权重，手写板预处理另由本页完成。源码按 GBK 原始字节计量，运行需要 NumPy。请提供 28×28 黑底亮字灰度数组 X。输出 p 从 0 到 25。</footer></main>
+<script>
+const models=[{"file": "Hanzi20.py", "label": "最小过线版", "g": 20, "n": 4, "d": 7, "pg": 3, "p": 0.26, "step": 5.42, "offset": 5.37, "sharp": 0.69, "L": 6, "size": 1341, "accuracy": "90.11%", "src": "#coding:gbk\nfrom numpy import*\nr=arange\na,b=gradient(X)\nu=maximum(0,1-abs((r(28)-5.37)/5.42-r(4)[:,None])*.69)\nx=array([u@maximum(0,b*cos(t)+a*sin(t))**3@u.T for t in r(7)*pi/3.5])**.26\nw=outer([*map(ord,'氤刀蘉共婞遪縫毐銖猉劉雨皾虾覊奠蓷呜嬫一媚镼飇趡蚪涻嗏柮硵遄霅惌鯜院雯騍沴粈棷一恿傞煏记嶦曫矿镙斷狅奾硐郉奲廛軭萱迡巰一鏹梨嫋駈叡譑蜝旄初恣局頩情堦守懲懔屒龛一缤鐣妥罕咷洴儞戞蠧镛薴醆軼剀顺囃嬱堲铜一蚕劢朴慣伾呣呴獶呪黣袓拥怑慃襖枻虩糒俜龤脖油墙瘺謹篮坨婢礹逕儍卆徠晛聜雯虳瀠嗩一填禭偹慣廮虦贷襺拯戝饮実勪迉伤蓰憍鲹丈一厷碏遢鶀蚶掇鎷虎筀袷骅郾磞竵誃藸孤湍梙一綣戤釾撷蘣囯唣糰姾坨睞瞴貔這鷊祈牶牏惑一咎酩抣赔壥耊摑鬜啃衮讨陰槷刡服危鹖远暚一娢螈絲壶羞刡棄鱍蘟乀鰣軯鏸蕛唬嵰烝担本一鱯蔓蝿胖钆诂倹褡戨罚訇鎃獇蘘麱鋷摕穏重一鯆鯞涝自阺鍞扌剴剰惘乼軘圦鄾鼠曃檃懇挻一禚鯀戝斾褯嬵铘褄东騅逝韕冃侉靔羉悙軇鮿丧墏髦决操壮朖鲇哔塗吵蚾夎愣悔怆湴邻冪嘥一鼁旀皾溰崱龊鸄桷嵿報呰疚邅惿痁爻啂鲸鱌丧墉昱鷗聧忂屄饧顐鮪柰彝誙呐壩謺鰬渁煪軧龤澶垶躽衻佦縥斋崽坺曠鏈蘂泈薑糫虺煴戲婢一漅雾歛渙妼剋嘲議症蔆軭孶堸諳鬢缻款秼坶一去膶韾芍倎幆枬闍鋊刉巬彁嬕逅園迆俪鯔鋂龤蠷薾欢鳅凭蟯鑝艖螀惮鬧鬄臲鑽鋋啿诲璻斴龤豁堯玔叟圾逌鱀嘔鋑摃竑擨靛鷼啒闪伇萁紾龤誦砻蕌杉傪未鈀魪痯垺泣里脤餤瀷髄歫谽鬷一蠭曧铭隫娓寐磽嶓搟鹸鞮姎挮錭鯣塔嬟鵩鹟一宦虯皢怭幄嗛傧講隭椌被搁撶嵔窄镍匴啁慺龤')],r(1,7)**3)\np=abs((sin(w)+1j*sin(w*1.1)).reshape(26,-1)[:,:112]@(x.T-x.mean()).flat).argmax()", "raw": "I2NvZGluZzpnYmsKZnJvbSBudW1weSBpbXBvcnQqCnI9YXJhbmdlCmEsYj1ncmFkaWVudChYKQp1PW1heGltdW0oMCwxLWFicygocigyOCktNS4zNykvNS40Mi1yKDQpWzosTm9uZV0pKi42OSkKeD1hcnJheShbdUBtYXhpbXVtKDAsYipjb3ModCkrYSpzaW4odCkpKiozQHUuVCBmb3IgdCBpbiByKDcpKnBpLzMuNV0pKiouMjYKdz1vdXRlcihbKm1hcChvcmQsJ+uztbbMTbmyivzfbr9wmrHjj6pYhKLT6rCdz7rSibXsyZfO2Ivm0rvDxOlR72vafvK9m/WG4pbDs5Tl1+uQkK32QNS69qnyU5tsu4CXr9K708GC6Z+VvMeORZXwv/Pv3ZTgoO+KaO3P4ESKYuLc3Ujd5t6LjoDSu+dqwOaLlvFuhbHXS85C7Liz9e2nvtbuWsfpiOrK2JHN48GMx+3o0rvnzeeVzde6sYZHm6+Dk5Hm0EPv3stm4VzdV9jcy7OHzYvsiPTNrdK7ss/bvcbTkVSByYXehemrRIXi/GXQjdO1kEWQ+9JclqTMn7xM2bf9mrKx083Hva+b1pTAutvn5r61aN6fg4OFYY/GlYHCgvapzUSedYbu0rvM7rZYgsuRVI9fzJy0+9J91fyR5dL7jGeE5N6Aycvd+5F495PVydK7hZq0RuXd+X3ywLbe5ou7orlL8crm6NuxtHm4gdVCy6C5ws3El2jSu75K6q7iWN+izGWH69/wvGGKutvnskGyefX530D6Z8btoLqgorvz0ru+zPWkkmzF4onKwleTnfRSv9DZ8szW6o6YroRit/7Oo/tp1LaVrNK7is7zor16uvjQ34Ril4n3UcxhgVT2iN1K52nKg7ujjdKfQbWjsb7Su/dzwvvOhMXW7sXarIKb8deR67ej2ermV6p9zFr8RuSOk5+3Z9bY0rv1i/ZCwNTX1Opz5ZTe0ISShI/jr4F03JSIUeCbyvOVzplhkamStNK77Pr1hZHllOTRm4vu7vTRerar8kvKxe1wg9DZqOxqwWOQkNyE9YTJpYmC99a+9rLZ17OWSvbT39mJVLOzzW+J6OO2u9ri65ywwdqD54dU0rv8epTmsJ2c3I2h9rr7Qej2jeCI84Xovs7fgZDJr1rYs4aOvqj3UMml3K3qxfp0wo2P34zC4rzugvVu6M3SzdVVxMWJztaV9pGcYZ+q3UL9muWkiJ7cedCAgdu/atWr4cyIepXn5pzMR5t3y0u8XfKzn7GR8ua+0rudUs7tmmGcb4qMhHezsNdo1qLKQ91IjFWI+dZP9FfAjb/utovb6dK7yKXEjO2QydaCgY6vlp3qQeRghFeOfY+Qi9Lly4hA3n7Zs/WZ5Fn9mtBSy267tvb6xr7PdehtxZHOhbWs9FvznsVZ6I3kYYayu+WtcpTd/Zq77Yjyq1vbxbv43pz3RIdJ5GeTlbhmlEm15fqahpjJwYGx3b29R/2a1WLtw8p1ybyC8M604lr0j69wiKHG/MDvw4zwWp6L82yaathF9GnSu9BJle3D+utW5rjDwrSTjfOTe/t47UyKmpKr5WP2R8v+i9r5Zvts0ru7ws1BsIaQUOGihunZz9Z261iXvrG7uOmT54291a3E+IVX3/qRZv2aJyldLHIoMSw3KSoqMykKcD1hYnMoKHNpbih3KSsxaipzaW4odyoxLjEpKS5yZXNoYXBlKDI2LC0xKVs6LDoxMTJdQCh4LlQteC5tZWFuKCkpLmZsYXQpLmFyZ21heCgp"}, {"file": "Hanzi1500.py", "label": "平衡版", "g": 23, "n": 4, "d": 7, "pg": 3, "p": 0.26, "step": 5.82, "offset": 4.77, "sharp": 0.85, "L": 5, "size": 1497, "accuracy": "90.75%", "src": "#coding:gbk\nfrom numpy import*\nr=arange\na,b=gradient(X)\nu=maximum(0,1-abs((r(28)-4.77)/5.82-r(4)[:,None])*.85)\nx=array([u@maximum(0,b*cos(t)+a*sin(t))**3@u.T for t in r(7)*pi/3.5])**.26\nw=outer([*map(ord,'戃绘投蝌甋堝蒪圠炃拋圸噇跎歷秒豄嘆琎鲜枺覷铽塀鍣捿命蒍鳵蘿蜓镭輇鸉廑喸劭叙虚鏌吉讌神釷強顮輋杘馘稽骟嘛鏸峕償醺蛹裑鐭麯扷匨誗煅黔澗齕醭滏騎杞乽佖俅呖釻剈摷淔懜畂襀扖姅宴撧溨剧虲廚烎沾僂江攒夌輯龟鯞滙孬颿旇臭啅鵞轗敯冷曘鷂鍲诮倹釐戦讂鋐櫙靆琰賸尟质推蘉鱥泧傗攨窅爻降瀯搫葢毸圚訲惶尗耤蟻蹰览胶惢廪驿闩虝咐柂萗偃箑適屾佖篖堉锵皫骹諢鮹鼗廊栛唂髞铌曵铬鑲擔棁昰羊塡簩零踽赓聇鹡劄僗乗椀丄媌哨湪弋忾嚓潏釿職譅蒼熞仸遳坊躗藗鏤諡刐檵吪螓眾姬禲鋟謥轃閪霠螼趵進儁嬭衿吔虽裥魌勴鏞决慆懃麌載无炽塎梬畁蒐膄鱼劔裯崐螥顮谫蕆阢騣遶埧湑觅谮赹臨畽業賽挨徸乤窩藽鴉塹举囀蘭妣蛫扷鉛湕舘馠闫詔鈂拼凅鉤卦隄婂攀崾峧陾誨釵廅慧诊览郍锪嚺峂麜哔塈趱陠怫欿哄癮懓兼褗犖匯嘣暼冮鰼懚躳两嶰汆阗镵個層襲刃垞防憞鍜嘩嵧峙扌塦获遅迚蠖僸摞暈圞拡啁彝褕擅鳥驳鞚錸駧艱俑覴剅韙歷憶喘弲蠻輊掛衼鹭葍梟诪忇允賊卼鰍盋蓗塭饪鉣弲椿閈櫲輢卢帹鏓瘤礡抲跑棒忖僚鮙邊巷仺漇菼侁忍梵鶝鑳鄈型噧焃杢罙寺楼匱螜譲擢慲勰嵗戀劼蚄惇嬡斐嬉谎辶搿鋤貝飮狴侠鮛嬇庡儹映孕怬鍴默馠啾趝霕牬咭鸙鵐倔幉免榠橗脆楅椡掬窟铗奝襽俒轩鎪阋挙剭坓豊蠅朚酌廪杞翸馃芎圸榨枴倂爑噫峲唱盛栛啤蔳掐硕贱蛨蟭蹞邘哕陹维酅诬欚諃悲秛梩氤斤讲鲿吶藔湕嬟傷衭繜冀颼娵蠅鼴嬃旭蜡忒勑峍冦鋤蚉板鐁夆腶丱鈩栻镔鮝朹薓孅鍋軖蹇附葟醡飞鄉鱴飰騍蛴昬齥賿裐奵颸隦嬩鶭溜鞐襒儑馹禛詝纩鶛懰藯頟鈚蒅篣捘咒嗞帵齪坾')],r(1,6)**3)\np=abs((sin(w)+1j*sin(w*1.1)).reshape(26,-1)[:,:112]@(x.T-x.mean()).flat).argmax()", "raw": "I2NvZGluZzpnYmsKZnJvbSBudW1weSBpbXBvcnQqCnI9YXJhbmdlCmEsYj1ncmFkaWVudChYKQp1PW1heGltdW0oMCwxLWFicygocigyOCktNC43NykvNS44Mi1yKDQpWzosTm9uZV0pKi44NSkKeD1hcnJheShbdUBtYXhpbXVtKDAsYipjb3ModCkrYSpzaW4odCkpKiozQHUuVCBmb3IgdCBpbiByKDcpKnBpLzMuNV0pKiouMjYKdz1vdXRlcihbKm1hcChvcmQsJ5Hcu+bNtvLyrlOI5cliiEyex5KBiFqHbPXJmnbD69hLh0CsUc/KlqPTVe+riULlmZLdw/zJSvhSzH3y0cDY3WL7RuLbhtTbv9Dw0Onmn7yq14XJ8eJRj4ruoN1mlm/Z5bv85vPC7+dpjV2DlPW407zRW+ef/ESSVYVN1VPs0cetnb79W/Wz5ObyVOi9gXWB2Nm037/iVYR1k7ycRpG4rm/SSJJDipTR55PenNa+581Dj06e9NW0g0W9rdTciefdi7nq9kKc89ir72OU6LP0ho/5W95SlLDA5JXj+l/mRtq9gpvhjZHp13rkZpmv7F7n/NmLjK/Wys3GzE33aZuHguKUhbeQ2LO9tZ6Ek4TIkZrLiEjUVLvMjKvCY8+B9enAwL26kLvi3ubk48XMlbjAlqrIWdnIuYDfbYzmgdi6TIjW78+wjvNm1Z/1fdi7wMiW24Zm84Hu6pX2uPXogpP6l4eVZ9HyiVy6jMHj9eHi2cJ0+26EnoNYgVyXtYFBi2LJ2pyo367i6eDqnYjiWcKa1qDJbp/Sgabfdbe73FrLgudV1Z6EW5mLhcXy+7GKvKe2XeR11oHdn+l+66DPT/XA302DeYvo8caFvcvk8dD0dITt50++9pD+kaX7h91kzt6z44lNl3eubslMxGbT44Sr0W6Nis9A7qDa2cpy2uPyad92iL+clcPZ2traXsVSrpmYSdmQsKSP14FhuEPMQ/hmiXG+2YfKzG3l/s2KklXjVZyXxW/xSOPG1HTiXMa0g/PjXtjU6p2K5cXK4cqNauqX1WTiT47+u9vV78DA4EfvwYfFjU37ld/ZiUn09eqG4vaaS7rlsGGRsLzm0YqgzoVS4NSVyIPp90CRttxwwb2OT9ng49npS4KAjNPSdcjQiJO3wJGH5ZKHV43N1sXe0Ilgu/HfV96J87aDcd77lZ6IS5KI3/rSzdGIycP4QrK17J3lbvGOxkTZuNNShHLtdJp2kZu0rY+F0FXdZZLs0IHw2MiDl27Xno/g1MrZXIV09nGxQ8l+iWXiv+Ndj4W0u+lcmcjdfcKsjqjnRcH2tVKSdcXcsPTi4sHF9V3fhc/vgaidU8hJgerIzOjz+Zvog+Br0M2Hg59alnTBQcvCwqWFVM6Z12rfqpFg28SNwJHZhMLNS5Cqi9zss+bSu9Hlweuh5HrYkO+H4fnPwPVfi8WO5YOt07PU0JBP5kjErPFI4LHae+uYoLTf0vtW+U2+846yw+KYaZj9tOCX6ZfN3uS/3+7yilDSgIJb0PnmfePSkqSEjYhn2E7PiZZN18Pi3ui9wk3wn9y6iFrVpZahgnagdeDmjXGzqsqiltvGocpnxv7Ltrz6zYjPdNuT347f3OqSzqzhQM7cmfDVgLGvtnWXdOuzve+9sveVhcjLgJyXi9qC+9B1v5+8ve9gitvPif1Ci8HQ8cCv36+E0I1Wg+Pkes1QsOXnconixGGBT+KElvLv2fVhll/LTYv85YHckuW/uL3Ij+Ftt8ngbPd474nyU/LTlWX9a9mS0VqKY+9c61KL5PpKwe/sl9JYg4fxX7ZH1H3m/vmZkcvLl+5Q4nTJR7pVksTW5Ibqjqb9cIh8JyldLHIoMSw2KSoqMykKcD1hYnMoKHNpbih3KSsxaipzaW4odyoxLjEpKS5yZXNoYXBlKDI2LC0xKVs6LDoxMTJdQCh4LlQteC5tZWFuKCkpLmZsYXQpLmFyZ21heCgp"}, {"file": "HanziPlus.py", "label": "高精度版", "g": 50, "n": 5, "d": 8, "pg": 2, "p": 0.4, "step": 4.4, "offset": 4.7, "sharp": 1, "L": 4, "size": 2884, "accuracy": "91.10%", "src": "#coding:gbk\nfrom numpy import*\nr=arange\na,b=gradient(X)\nu=maximum(0,1-abs((r(28)-4.7)/4.4-r(5)[:,None]))\nx=array([u@maximum(0,b*cos(t)+a*sin(t))**2@u.T for t in r(8)*pi/4])**.4\nw=outer([*map(ord,'巟鉲鏩迥鑦展誜隡虡通邍偍晰銪壅蘡薈鑦揀錹鲐暰驃虍郛鎥褺囻匶押峯鴲妥颪椿媒雿彴剟閏厰乿辩飸仡愥撹姪鈩梘晾诱捃銘郣桪渶郢蝘怛踀醐插択疌觸曏讚暼軷痔忂欕塡掋鰨搒蟸楯葤佞擦愌哖襊謄忓猊馶僃橂鞍冯兤螜髬訊响鳧镭滿褾槿雵閚葬绹劎麍枊嵷韇容恅嵷昵岹夢嬥囁芶妿蟋乲詸鸶驔徐迦讁呝拔澪黳锽袌哱領訥订圥歌宄副鎧邨闺躎垠贐遦鲛暮蕽蟹怦囓蕒拕蘴迗懞镰足惠圱撮鮐鏝鉸锓杠扇骯豹儠怋屪匓蒃擭馽閌忡镡扁劂撖髼酉忬扗跪籹嗉絇鲾鲆礥嬊奄头庒摼昿壒蝬凗衦尗従鳧嬫譅闉轢虚鱃最駄跨恏俳敧鱼踑籠儩碲顩雾薨丙咘趼橚蓧凫躽蔧鋫阼嬐婂釐珟轀頽喛鮐境蕰骉陸吗躱萐鬖改拮蘀蟹寙怦廠辽桔褟摶翟鷤骬頿誜觧榗欳歿息末忿鉉杲韺馽惓諣嬲喏屈具鹲拈亗旹攣曺锽繆鬮巪玓嘹訞潉酺鈉匋榥鰙醔裁鶩猒諌戦鉨巌髊殿懧銼棶颏堜蓲嚋踯媹亍堢唴曢驮噱勴桺湁皈酸髼併小帵掾寂靏飌餂嶄赴颐鎄刢趍鉾腡璅鰕躼厺擮摙於悡靵湟魆娂訐禑眷垤捤箸顩踣时鑥藘雀漃擜凙唃粚敦谌顓麮辅鎽駥襑褕幁棭蛇鐕嫥魑閦罳阨距蛼寗試帾餷娮峨鲻孵夀駪獵優耧粠鋚咲覩竴鑸軚嫋蓐酑曡佀購鬑阐藯刁単偑麌摒幽堶踊鮚姤飳倞学壺糐咠觢蒍勚浐槁市还霍逵僄蘔骽嚜鷷鑻赞錴衧墶駈匆鐏红啾蠇楟貫龂犺姿鲨裔扐杛廄銈覦像嶺旬逊骟揦觚倲淶玐銄鏩侃祎唝柅書蟢嶝鞽拆軩緸铩閤馡俭楷蟹鈢嶒鉄靼庰茘有萝蠰趤蘨袤冡挨镛谢蠻賀牕鲚嶫朋婫吹鋷圾崞壳陣雾國贃辢呟錳奘釛塌凰枉糂銵莆妩惢郗倾囡腚誼迷遊畅暒矴骻薿艩姂崋妯槳縜迓彗逘形纤髪潱徟霂韅郰鉇軪凧摶慻囮錺醸譯篜馠輱罬鞀擩栠熾黇湸齐熓鬗騐牻额詛値蘽鱾痆抄曵冣杞径闞驽鎽絉闌纚帇嵙鞡圐崳昵柿嗶褌蜽鐳曨悄接宭嚆瓐詒俨儰釃厬痃靗趱徛擓綘酥椬妳赲庠擂軭曷囊韵斎匋婎曌銢诂贉鼇閹喯丑磣樻齥韢褛愳娋麬碡趒吿哔泈厳贴凤聱敐腍檿邼媎泋披揬鱙藎垿殰漯駀朩謻鄝麉榭偺驀擰遨鯌蕓顜昻貒暜攴諏譜鬶喁醴靤袄杫飵奌愼从譚奙鑡吷窬廩葭獣婢悥輶撽圯埘呄俦鋍揗隐嗗鮩襤哱骪諔魅戎蟳兠曣荛橲盘郆枱躀鎢曏閼蔭鈗僐兊乇剖揜熕蒔鸻塲褃掎鋁蟟梱斅醤診郍釟捠擞栱憋椈笷墢韺批杍蛣唂圊糴嗂躶眅訟禔畜劍匸顎奇幓埩酰飅鵉鈯貺雜鍼苔衭框蚝蔰拆喒蜕变矈迏舜覸厇蘼鋮癠荮诼搾鍽单鉜冰鏃埍慾抻堸傚頻褛忊媌鏵弜二黸葊垂憾瘎餻礳杴晵鳹汮攽垱傚鹻韔莸攑蜦碥发髩鲤鬫蛶髎極峲夜哽孪蠕蔺徶冇镙嶀嫎開表劂鷣杕栰岟蜠城绕蝤菿韘囏朇鞈刞闕銔奎罦魕躯踃餘瞥彚憠暬阮酩譜氰褓鰊慝豛沴绍阃钆吊嫑钭荃鎆噥拋狽鹟匩軟热蔫戸谰狗鏢栠釫恐諛歚展塚噱粐搅豺蘋鴑蔰铔韺螸儡侕萸龘龘森輗劮栢湷拆勗萮僑榸剦邑漂嶌阒鍄鈅楙谧菚栨鏆烊雡甈蹝螰帰陘蓔郆峑嗗鱦営奱昼戎镖軭咡隕搹度傢謫袷鷟牉赈晥斧蛕飞慓俧钹儯嘑懂蛞率偟踉虣飆猷栾槱樈变婫僛輖匥召巣鯻怽晧寵揅愲顿甈鵴蚢勷虫苿億婽餝犅诧斥裘弌洁莕脆捻鰩唶誢絗瓫冦兒憁騑赪嘁傰廞豆衍踱恄憡塇譒齥嘝酀虜頷譗钀臱躒纹蘢磪齥傈钞幦狌瀿酑橸唀吽授佉傕圼邽鉀撎边豟桟幠襔敀餃蝳兪东葁姟螽韩颟漓喿鯺瞢软帤撐阉鋟惈鞍腾鰀跀晁佮轻忓饮曌裓蓄姤曐虤鲴阺軴犀鷤鄍噙饽審欥筧閰諱訚帶媖譢敮芮敱怉菮朝蝑訝鱋坔霅驀鯞踦二喞鮷鳥见僐詳幯嬺缬二闲疇雉绨邉嗤畃榵鉬蒷枏藗挼蔮淜幕泺運愼隳鼇柏逦巎议啢杝蹂隃锸鮭饵揝镱錼矆鴘鬓韫杰吮掋擒揁誒踇欙鈣蠪鎵觜鵹涻扣敝稌柋佀呌扷蜕塈擣腘赑唻靬对賟槠汴诽螈枀輅鐶凚婙鑧')],r(1,5)**3)\np=abs((sin(w)+1j*sin(w*1.1)).reshape(26,-1)@(x.T-x.mean()).flat).argmax()", "raw": "I2NvZGluZzpnYmsKZnJvbSBudW1weSBpbXBvcnQqCnI9YXJhbmdlCmEsYj1ncmFkaWVudChYKQp1PW1heGltdW0oMCwxLWFicygocigyOCktNC43KS80LjQtcig1KVs6LE5vbmVdKSkKeD1hcnJheShbdUBtYXhpbXVtKDAsYipjb3ModCkrYSpzaW4odCkpKioyQHUuVCBmb3IgdCBpbiByKDgpKnBpLzRdKSoqLjQKdz1vdXRlcihbKm1hcChvcmQsJ45442znWuXE6HbVudVY603MmM2o34eCqM765ELb1cxjy0PodpL+5W/22JW+8oryrtuu5njSQofxhVnRuo1v+JDN1+9OtLvDveuNj7CEhOljhZSBdrHn75HY7pDhk+iKqeKEl2fBwNPV3tzjkeBSl0ScgNurzmni8ttV9a2y5ZJrr0PTfJXa15OVyN1S1syP35nriVyS4/aNk3PPfphKyJLY+rLBkNGGUNJQ1mCP5eKl8VyDRpjrsLC364PGzpnzi9ONz+z4RMDYnU3SRunI64fpbtThwIeEp/uIlouN2O1iyN2QYI3Y6seNR4n0i+CHy8Zhio7zrIFr1JnwuPKb0OzlyNd5hdmwzp3O/HDpQtCIhlzuSdRHtqmIULjo5bO4seZ635e569xU2/PaQt9r9t7Eusqd0Lfi8YfcynuShMx03oiRusGt1+O73YhUtOn1VOdO43Hvt7jcycjzYbGqg5WQQozXhULJRZRO8WPpYOLn7+Kx4tjj3v7zl9PPj/OSRLnyu3PgvL1Q95T20rVVi8fR2c23juGTvpVwibnOeIP+0HKMq4+++ESL5tag6Z7eXdDp90fX7vFqv+eQaNm9lKrT49thu1yDne3a7pvO7d6wsfuF+fXCmP7Jidns3HnKXeSC2uiLzYrl4Y2rjt2c7m6Gv/VUvrPKlfNU6pHC8NxvyFP0TLjE3tfMRdC3jIbi8Y9Twcm929GPk7u11PqC817ucNVY026YY5pDmnvPosSpt97jQ+q97YzxY5Cz1aDm1d/2x/y+3/tzxOmBgpVFlIGV+elCv4r0Yo58q1rg2tRAnYThVOJjhPyYbvZ94WKyw/pGql/ViZHp42KOafNxte6RwuRTl67ypIjkyZKHnPXci4jYoYjnhoWV6c3U4OWE7ZdQnInwp8vh85eB49Chjqbe8rzF7GfvcO+bjeS4sNLD5liEY9pt43fEVK1G9nnceIWdlE+Touy2kJPsgeTS9HGKvNOTtZ++7Nvsksvz5+6b9dvKseh1y4PIuJ1QlEGEQYZnu4y22NrI7oX8Q7io5pHxjNJX0YiOrZepyd/nh4un987pesFR6mm+4M2SjITUh46q8GyK17br9va39Yne8ZGrQ4Oe8e+7juRwhkTTR7iA6IjclouW3erhQ5XogcvZj/RIsvvLl7XzhWeCqvuH3vDTxIj307v1Xoql74yCitGnidi8SoX902zJSoTWm7rpwsrQu7m79OXTg0fMV/Noh6r6leiL1N7latBziaHxbrTS54G67OCxz4uX/tie/Yeg6NfL9ujS4ZJBlnKO/eOC00TP8Y5Y0a7Rt+bzk1j1/YKUnFqrWON951rZqbV0hnmWq5X4z2vh2O1YsvDdRL6e76HpePFJvPO/rNC34nyN8uKf97CO8MaN09DC3NBM2oHMadnzg+GwpO/e0LvQVdlSoKf23Y5KxfOLR7S15I67+OHGv8fqh87th/jZlt5ohdvlad7K4ZfL+rvLzfe8QuRMxs7l/JC7263H4+Dv6+vVeMPU31uzqZWms0fzZ8tvxaCKkY2G5qiYqr9h5cLl596g0M7Py/OKnaOPxeuO7WDgWeNB3UWESpO7kWeH6uVw4XzXZ7pQ8UjdjcFN7IqUSpbfn+v8Vpy0xuufyvRN8lagvbbu1HuCjsx794KvW7OtlfaD4ui9vrbqUubl5pG9UupAwHuOi43B7UKH/Y2j6sfKwYb00YLOV+hEle7HxL3TjGzg462I1HLZsoOk4YeFkfDn7Gz09Y/Ck/m9oMvWl9eKhdpc4tTA3t1I6sLE0tTPlMiE/Iruldfjm9qs2Zz8gemOhs+z87R+mOb9a+198dqQ7Iq+/EHt2Npxhczf2Zt3hZfM+bfv8fqUncRImZXfnYtkm3jF+5Nc913LfIimmpzk8PFmllfWluCA+4Xpv4LM8oeUUeXb9ZHKfO6OlW7Yh5Wu6rfVjNdW9Gjgr/W37HOwwJZ5746KSJD1tNPXVIpN6HGFyfG+j1vd56qV5r6Qlt2Sk+rb3dv1hc/ZseRjk03S/obl9W3SaIZc81zVkffIyNbPeYPDlerc6ZlTxczgQpaf3EnmdZXa6ZHKYeJxg1KDtdixxsqTUp/LyVD7YYlq0Xne4eRYz2mXeZTC4W7UXOBH4ZqSysvTlu2x75e7uUaJj+2MxfqWas2Ehmbg9bxlhtrcc7Fl1EG2QdDzhKaFW+6AxuaOu4jB9aPvaflG4orZTOtz5lDMptB1v/LyuspksvCGuc3JseSyit6Fy7TTVoV63sLkhbBV3afawpOS5lG1peNWsfnml4ixkWre04j5guXubPHaj+KLYudmj3i2/vx1yIC0ubq2r4TwcLVjln2VkvhWm0qUkYibguX7e+1v3bWUcM5G7dy3ovOJwPD0X82O83OYT41x0rnf7MLPyOTd/o/Wg9Pv3Y3hi5jpX7Ht2OP6gZZtluyM985Es8fIxvL4yEvtc4fYlkPskYRg6knjjb/8wUr0ecf721jwTsazj6KRiZW7yO71pNdWx+jx2fZu7avYXJtsydzjze7FtfWLm+7X3PXmWoeBkoGqTvtshU7cm8jIxOiR9cC+ubfnU5bf4kW/1tWYmmDVuYlW4OW7h73BsvLMT/huymTom+2Mz0zA3IH13cf9k/2Tya3dcoS3luCcs7LwhNTIaINTmHqEidLYxq+N7OPW5XniX5f72tfHlZbm5prsyOt3rlDbks9GjqLqgMl84EKNWobl92qG04ph1ufI1u/a3UiF/utFk4+2yILt1obxyvp8oJ7q4pWIuKvNerfJkUeCZu7gg6OHRrau8tLCyoK19dTMme9q6eDo75ipmL2x5ItHg1vdcYVL1dmOevZfkFyViYyZk0OQ67bZrlD5cc1hhPCz5saEg3yLVPBToMKy77Pi9MOPb73gx2604MTt9o6Gh9VevWCtm4Pjg7qRbfJX2lfg0oL1j1G2udHc9eKQX5GKiUjXTP1rh1DgncyU7mjXUeiQxVjcVs7GzGS0hf1rwPyzro7IoPWekuFDmVmGZYXLytqB0oLgiFvfnuKbk8yx39hgl0OOxNJalJLvnM59g8q2q8h3iqHzrrqr8qnA7IbX9l7eq8jtjpqTztHL5HWQq7CwzNr2ZNqU6suB4Mfhj+XS+5XX0VzQ7oqlldvMmvbx6nPdT8+s+oLgcODf4sSMj5n2uWHphdZN052Op4tr11yUr9zHlLGQQchAs6/OZNOg90+IaOuQ8of2Qttwtv6GwPV7+EK8+4NS1JSO0Yvy59O2/s/QrqDv9Oew34Tgza5wmHjjZslslo/LgpK1ymKcS8S74/jfXJD148T8gbDY5c6OatLphqSWc/Xl6pzvyvVxtvyTU+/u5XKyiPh1997oub3cy7GS48fck0DVT9tbme/ifdBG5on1/vl2m/W/27HWtpWWsYHLhdOSVc3JiUmURsRO2lCGi+x5ttTZcenG4+q3zPOiloXdYOhHhEKK+Oh3JyldLHIoMSw1KSoqMykKcD1hYnMoKHNpbih3KSsxaipzaW4odyoxLjEpKS5yZXNoYXBlKDI2LC0xKUAoeC5ULXgubWVhbigpKS5mbGF0KS5hcmdtYXgoKQ=="}, {"file": "Hanzi14.py", "label": "1 KiB 以内", "g": 14, "n": 4, "d": 7, "pg": 3, "p": 0.27, "step": 5.1, "offset": 5.85, "sharp": 0.69, "L": 8, "size": 1020, "accuracy": "89.04%", "src": "#coding:gbk\nfrom numpy import*\nr=arange\na,b=gradient(X)\nu=maximum(0,1-abs((r(28)-5.85)/5.1-r(4)[:,None])*.69)\nx=array([u@maximum(0,b*cos(t)+a*sin(t))**3@u.T for t in r(7)*pi/3.5])**.27\nw=outer([*map(ord,'啷晆藮捪媺熗仔菍頭諧铤仚墥爐猓光呀劕胯钄掳峌蠀诤幫縡冏竒侑竆莚鸧两交嫖蚆痢蔂鳘麀繍譴嫩雼奭曐孺章亷蔢汢址攘蒟枾挍瘻橮癖羅嚇鷎慔紦炡珬瓻拸嫤惒斗捫褉軵恽蔨詺皦卾崚媔覭蟶餵蹝舦齹懔妆鼓鬟紣飐僦妋孤器鈀违烼蝕卾鑡犪練訤樊籹濈喞靲摯蟓饻禙瑭莚纳翉繘谟櫿鯔媒溊繽哅僰矾擦挠莮閰剧晘斛顪炸镌殁暿鋊逐唂迠絍竃喔嚫夹渚溳燯骤彡蓪鹿絑臄瘬閉冶跘口緳樴捡還舑凃僤亞軂漡髍躐平鹹尖栻扖鏴儹欀斈嫔呠驒髣寂铕觨貀孝髶寝矮丩馐公鹴榤酲僫鴀鷅幵懚輂鎍铵狱掬堤塛傉趌禤糔娊襪蒵乡鏤垍媁攍逻渺馺幚脼扫灉挋鈩捬遢瀠垱硻宾监殾蕕隟褔孳邥怃昛龟腸哌頡躳郶兒謣豤褒鎜榍鰿麖鰅駢咢隣蚘娾閺崇幓鸜胒齑詯娨蒹罄蔬譎缴郱幩鋯毚翮墙禓溢欏謘盔揾鎈焱恢巆嬓龅滘锕枞鰃琟懱瘶刮咔砵麇虝驲藩娘浗棔踚圾箙摄焽鵿紒懓沖旅媎郉椆詗俖蠕螑畟夋娭欴訤蒀隢临超漷杓癈惦导稃甒誽藴蛉畔劓瓔墡鼳跓桪澵舕')],r(1,9)**3)\np=abs((sin(w)+1j*sin(w*1.1)).reshape(26,-1)@(x.T-x.mean()).flat).argmax()", "raw": "I2NvZGluZzpnYmsKZnJvbSBudW1weSBpbXBvcnQqCnI9YXJhbmdlCmEsYj1ncmFkaWVudChYKQp1PW1heGltdW0oMCwxLWFicygocigyOCktNS44NSkvNS4xLXIoNClbOixOb25lXSkqLjY5KQp4PWFycmF5KFt1QG1heGltdW0oMCxiKmNvcyh0KSthKnNpbih0KSkqKjNAdS5UIGZvciB0IGluIHIoNykqcGkvMy41XSkqKi4yNwp3PW91dGVyKFsqbWFwKG9yZCwn4KWVdcuWks+LiZ/N19DHjO5e1kPu+oGZiZKgdOKjueLRvYSsv+jolMKwjVXPhdq6js2/ZoPXuGfZp7hcx3L7XcG9vbvmzs1NwaHJoPeq+36/kNdsxNvri4pdldvI5tXCgY7KWJtC1rfIwclYlqeSm6+cmVDxscFfh5j6a5FIvJOe2quXrkWSj4umkLK2t5LQ0YDdUOOiyl7UmrCJhXaNkotp00vPfPBq25LFdv2A48HXsbnE99+8kO9z2daKbbnCxvfiWs6ln1TOZ4V26HGg4b6a1Ea3rrtzneeGwOyAk7TzrfCctkboqcdyxMnBj7+b2tOZ1fWZw72cwMBfhk2Da7evssHE08d+6YW+55V+9frunNWo79Tp4pXK5GDW8IZm3oq9VrhZ4LiHuLzQ5L6c3aBV1ujh6smMwrm9WsSUr5PpXdKx20G/2r6ZmOC88d+AxWqD8oNkgYbcfp1n83L18ca9+3m84pbykkPnZYOtmdaUxObJhdzymfOEvMXu8NNv2HnQovOTx96wq4FM4sq5q/t0mG31qINp+F36Yo7UkbbdXeZh76fT/N7ktcyJV4LV2my2ULxOir3Sbclqz+fnVYiFi1eUbMLfw+zxYI7Aw57JqJ6ckpnihJLR5d2edYibs5mx9rzgmqbKfutL0Yfm3N+V4uSVWrnqxGPf3+5S3HDgXoO61n7YY7D95m/px/dD+4/2afGJhkDrT81ZiuLpj7Pnjrv7WcNm7LTUkIrS3fPzwMrf10i9yeBajsvkhpq09OfHvbZA0ueZ5dZzv/iTaOZc7M271o5ji9D2tZzy77noyPZnrF6RzK+Yuc7fx7Nq9+XMlfNSt6rE75u9l5Xbabv4uYXJ45+H+Xy8gZGwm1/Cw4tk4ESXudR3gl/I5M6QroKJ5orWmkTURslD607B2bOsnXTovLBDteu1vO/7rlfVecuc8sjFz9jmrYuJjv1B2p+XRJ3YxWwnKV0scigxLDkpKiozKQpwPWFicygoc2luKHcpKzFqKnNpbih3KjEuMSkpLnJlc2hhcGUoMjYsLTEpQCh4LlQteC5tZWFuKCkpLmZsYXQpLmFyZ21heCgp"}, {"file": "v3.py", "label": "上一版", "g": 14, "n": 5, "d": 8, "pg": 2, "p": 0.37, "step": 4.6, "offset": 4.3, "sharp": 1, "L": 15, "size": 1024, "accuracy": "86.77%", "src": "#coding:gbk\nfrom numpy import *\nr=arange\na,b=gradient(X)\nu=maximum(0,1-abs((r(28)-4.3)/4.6-r(5)[:,None]))\nx=array([u@maximum(0,b*cos(t)+a*sin(t))**2@u.T for t in r(8)*pi/4])**.37\nw=outer([*map(ord,'簱棔骅耫杭瓒媵倒颬嘂淅謯玧讘渚幪牘燾癱壤贡憒妔嵻耲奂娸曢竔葉聚俍曤廏轉咠釸塑在靜揰箩妓趶唅鏣鰗岉旕藂鉔簵疲蓚坰倢攠鰋翭銉戠穊絺褓絋鈱漗溱荦穝鞋竑龣守蔍寔跋膑粺掺橁浥庇浤蜤辽曹闥扱尘比語朦礆柑乴荷凙楠矖欸席顚嵛髴貄囶謿匴潕傖嶀笠闒顖鋂珐醝紦澘倵灖覃鬄悟暵詬鸨墿繱賚豋櫑荹檃碖黾从誦迥骦訶鯲瘣栱莶偃淡炚鎦镈裀脠罐靻埂碯鳏輋睔彫鄐袏馵蟣抨娢銂磶褌錊喳擖巕鍧刎騬欇甌嚼爉擁豰蒃吹掤抹浐裃兌尴鳑砋籕絎諈咗釈斻赓鬤軅胓淘笠剬者铚騙鐱沶捷恳鄜顇濔眈膔韕筌懝瘀幪压飣歏劏諾县舽縵銩辍瘬此佝箐鴓恆輮穌灮索塏暇跔烩炩欌徫艹鮫膂彄嫰沕詭壡斩駠鈸婂沛搸朏嗠匮嬘蘆汿营匈栧嵠幤潶葩嬤譏觰廄戁萷跂櫻墘卸怫蓉凄儔曦碶椥虴冗趐麓乴斗绢蚥爖釋餍馉龟亂爂移篹跫雿终萶犔璫啾呎鐼阶庵褵骖臤耜瑷葐摧洈瞼蟋靅妼巏忀躕邱簎芍磈塤碅菰舃紱毤踖岻蟪邓渻琶妕拴哆哕剾拮漆瞵癴砗侇')],r(1,16)**3)\np=abs((sin(w)+1j*sin(w*1.1)).reshape(26,-1)[:,:200]@(x.T-x.mean()).flat).argmax()\n", "raw": "I2NvZGluZzpnYmsKZnJvbSBudW1weSBpbXBvcnQgKgpyPWFyYW5nZQphLGI9Z3JhZGllbnQoWCkKdT1tYXhpbXVtKDAsMS1hYnMoKHIoMjgpLTQuMykvNC42LXIoNSlbOixOb25lXSkpCng9YXJyYXkoW3VAbWF4aW11bSgwLGIqY29zKHQpK2Eqc2luKHQpKSoqMkB1LlQgZm9yIHQgaW4gcig4KSpwaS80XSkqKi4zNwp3PW91dGVyKFsqbWFwKG9yZCwnupOXlebowmS6vOi26/S1ue9QhvvkwNaKq2rXkeS+jsygqaBjsGPIwLmxkXyKc43cwmrbvIrdlem4ach+vtuCWpXrj0feRIX94lLL3NTa7G+TX8LhvMvaj4Zp51T2e4ztlPHLceNOupfGo8mCiHOCjJR99m/CRuODkee3Yr2C8dm9VOKMnV7k2tz9t3PQrLhm/ZnK2MpJjIGwz+v3u5+y9Jjqm8Wx05vEzkXBybLc6lmSUbO+scjVWuv8tJq4zIFsusmEQemqspeaR8+v7ozhzvOR2HyH7taahVedjoLhjeHz0upG7ojkWbep4Wm8k52/gpeep/H7857O8pXC1I3wsYmpwFPZbNhPmafHW5lhtEv2vLTT1WLlxPNa1Fj2Vq+Qlu3dstnIta2e1eZ56UTRUMOIud7shrmhtFr3pN1msZqPrOBz0IrxW89sxeqKzuN7tI7RguVA1PuT/I5x5Z3Y2PJymd2uVL3AoG2T7dhtyUW0tZLyxKibutFRg7bez/ebs1W7Ub1X1YWF+OGLlOPi2fRY3ILDZ8zU89KEjNXf6JzyX+hCm2693b/S4H7ueJ3w7fHEcu1w89yRufD2jszRue99mlaEqNZaz9jFfb965EHqoa+TtMvY/vPk+HCQYd2Kt2Seu8v3iU7Pvtqgu+Ke4pnij87cs/Vv6/aPk4uvm17UjonH1bbxh+KTiuXF5pOOlkaG69jRi9PMSptU06rQ2ZbljcaOxp2m3eKL39dJ03WO/ZHayHDalpnRiYnQtuL2yNjG4IOJ6ti0XJfQzUXI39pwwrSBbLa3vu7NYqB64Yz30PCgueqBeaBn0sa6ZfW8643W1chvoMytY+CxhdXoTb3X4tbRn+buxU/x6uioyIa03ZuUsoDzrOxdioyOa4/d3FjH8bp1yda0aolftEHd1MVivJuavNtljUnzs7XLnIPFw4p0y6m239/chJve18bh7qywZu26ge4nKV0scigxLDE2KSoqMykKcD1hYnMoKHNpbih3KSsxaipzaW4odyoxLjEpKS5yZXNoYXBlKDI2LC0xKVs6LDoyMDBdQCh4LlQteC5tZWFuKCkpLmZsYXQpLmFyZ21heCgpCg=="}], $=id=>document.getElementById(id),pad=$('pad'),ctx=pad.getContext('2d'),mini=$('mini').getContext('2d')
+const letter=i=>String.fromCharCode(65+i)
+let labels=[],index=0,input=null,edge=false,historyInk=[]
+models.forEach((m,i)=>{
+ const [prefix,word,suffix]=m.src.split("'")
+ Object.assign(m,{prefix,word,suffix})
+ const make=v=>Array.from(word,c=>Array.from({length:m.L},(_,j)=>Math.sin(c.charCodeAt(0)*(j+1)**3*v))).flat()
+ m.a=make(1);m.b=make(1.1)
+ let b=document.createElement('button');b.innerHTML=m.label+' · '+m.size.toLocaleString('en-US')+' B<b>'+m.accuracy+' <small>EMNIST</small></b>';b.onclick=()=>switchTo(i);$('tabs').append(b)
+})
+function switchTo(i){
+ index=i
+ let m=models[i]
+ document.querySelectorAll('nav button').forEach((e,j)=>e.classList.toggle('active',i===j))
+ $('filename').textContent=m.file+' / GBK'
+ $('before').textContent=m.prefix+"'";$('after').textContent="'"+m.suffix
+ $('seeds').replaceChildren()
+ labels=Array.from({length:26},(_,i)=>{let e=document.createElement('span');e.textContent=m.word.slice(i*m.g,(i+1)*m.g);e.onclick=()=>select(i);e.title=letter(i);$('seeds').append(e);return e})
+ $('scroll').scrollTop=0;show(input)
+}
+function select(i){
+ let m=models[index]
+ labels.forEach((e,k)=>e.classList.toggle('on',k===i))
+ $('detail').textContent=i<0?m.word.length+' 个汉字，每个字母占 '+m.g+' 个。点一组汉字查看对应字母。':letter(i)+'　'+labels[i].textContent+'　→　两组各 '+m.n*m.n*m.d+' 个有效权重'
+ if(i>=0){let e=labels[i],box=$('scroll');box.scrollTop+=e.getBoundingClientRect().top-box.getBoundingClientRect().top-130}
+}
+$('copy').onclick=()=>{let a=document.createElement('a'),m=models[index];a.download=m.file;a.href='data:application/octet-stream;base64,'+m.raw;a.click()}
+function classify(x,id=index){
+ const m=models[id],{n,d,step,offset,sharp,p,pg,g,L}=m
+ let f=new Float64Array(n*n*d),radius=1/sharp
+ for(let i=0;i<784;i++){
+ let r=i/28|0,c=i%28,dx=(x[i+(c<27)]-x[i-(c>0)])/(c&&c<27?2:1),dy=(x[i+28*(r<27)]-x[i-(r>0)*28])/(r&&r<27?2:1)
+ let u=(r-offset)/step,v=(c-offset)/step
+ for(let a=0;a<n;a++)for(let b=0;b<n;b++){
+ let q=Math.max(0,1-Math.abs(u-a)*sharp)*Math.max(0,1-Math.abs(v-b)*sharp)
+ if(!q)continue
+ for(let k=0;k<d;k++){
+ let t=k*2*Math.PI/d
+ f[(b*n+a)*d+k]+=q*Math.max(0,dx*Math.cos(t)+dy*Math.sin(t))**pg
+ }}}
+ f=f.map(v=>v**p)
+ let mean=f.reduce((a,b)=>a+b,0)/f.length
+ let points=labels.map((_,i)=>{
+ let first=f.reduce((a,b,j)=>a+(b-mean)*m.a[i*g*L+j],0)
+ let second=f.reduce((a,b,j)=>a+(b-mean)*m.b[i*g*L+j],0)
+ return [first,second,Math.hypot(first,second),i]})
+ points.sort((a,b)=>b[2]-a[2])
+ if(id===index)last=points
+ return points.map(p=>p[3])
+}
+let last=[]
+function plot(pts){
+ const c=$('plot').getContext('2d')
+ c.clearRect(0,0,660,660)
+ c.strokeStyle='#dcd6c9';c.lineWidth=2;c.beginPath()
+ for(const r of [96,192,288]){c.moveTo(330+r,330);c.arc(330,330,r,0,Math.PI*2)}
+ c.moveTo(16,330);c.lineTo(644,330);c.moveTo(330,16);c.lineTo(330,644);c.stroke()
+ $('scores').innerHTML='<div><span>字母</span><span>横坐标</span><span>纵坐标</span><span>距离</span></div>'+pts.slice(0,3).map(p=>'<div><span>'+letter(p[3])+'</span>'+p.slice(0,3).map(v=>'<span>'+v.toFixed(1)+'</span>').join('')+'</div>').join('')
+ if(!pts.length){c.fillStyle='#81796e';c.textAlign='center';c.font='28px sans-serif';c.fillText('请先写一个字母',330,296);return}
+ let scale=283/Math.max(1e-8,pts[0][2])
+ for(let i=25;i>=0;i--){
+ const [a,b,m,k]=pts[i],x=330+a*scale,y=330-b*scale
+ c.fillStyle=i===0?'#b53220':i<3?'#24251e':'#a9a395'
+ if(!i){c.strokeStyle=c.fillStyle;c.lineWidth=4;c.beginPath();c.moveTo(330,330);c.lineTo(x,y);c.stroke()}
+ c.beginPath();c.arc(x,y,i<3?9:6,0,Math.PI*2);c.fill()
+ if(i<3){c.font='bold 32px Georgia';c.textAlign=x>570?'right':'left';c.fillText(letter(k),x+(x>570?-14:14),y-10)}
+ }
+}
+function show(x){
+ input=x;let a=x?classify(x):[]
+ plot(x?last:[])
+ $('comparison').innerHTML=models.map((m,i)=>'<div class="row '+(i===index?'focus':'')+'"><span>'+m.label+' · '+m.size.toLocaleString('en-US')+' B</span><b>'+(x?letter(classify(x,i)[0]):'–')+'</b></div>').join('')
+ select(x?a[0]:-1)
+ $('top').textContent=x?letter(a[0]):'–'
+ const close=x&&last[0][2]-last[1][2]<.06*last[0][2]
+ $('status').textContent=(x&&edge?'笔迹碰到了边界，部分笔画可能被截断。':'')+(close?'前两名分数接近，可对照其他候选。':'')
+ $('undo').disabled=!historyInk.length
+ $('runners').textContent=x?letter(a[1])+' '+letter(a[2]):'– –'
+}
+function reset(){historyInk=[];edge=false;ctx.clearRect(0,0,392,392);mini.clearRect(0,0,28,28);show()}
+function original(){
+ let m=ctx.getImageData(0,0,392,392).data,l=392,t=392,r=0,b=0
+ for(let i=0;i<392*392;i++)if(m[4*i+3]){let x=i%392,y=i/392|0;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+ if(r<l)return reset()
+ let z=21/Math.max(r-l+1,b-t+1),w=(r-l+1)*z,h=(b-t+1)*z
+ mini.clearRect(0,0,28,28);mini.imageSmoothingQuality='high';mini.drawImage(pad,l,t,r-l+1,b-t+1,(28-w)/2,(28-h)/2,w,h)
+ show(mini.getImageData(0,0,28,28).data.filter((_,i)=>i%4===3))
+}
+function measure(){
+ const N=392,M=N+1,d=ctx.getImageData(0,0,N,N).data,table=new Float64Array(M*M)
+ let l=N,t=N,r=0,b=0,mx=0,my=0,mass=0
+ for(let y=0;y<N;y++){
+  let sum=0
+  for(let x=0;x<N;x++){
+    const v=d[(y*N+x)*4+3]
+    sum+=v;table[(y+1)*M+x+1]=table[y*M+x+1]+sum
+    if(v>=60){l=Math.min(x,l);r=Math.max(x+1,r);t=Math.min(y,t);b=Math.max(y+1,b);mx+=v*(x+.5);my+=v*(y+.5);mass+=v}
+  }
+ }
+ if(!mass)return null
+ function area(x,y){
+  x=Math.min(N,Math.max(0,x));y=Math.min(N,Math.max(0,y))
+  let a=Math.min(N-1,Math.floor(x)),b=Math.min(N-1,Math.floor(y)),u=x-a,v=y-b,i=b*M+a
+  return (table[i]*(1-u)+table[i+1]*u)*(1-v)+(table[i+M]*(1-u)+table[i+M+1]*u)*v
+ }
+ return {w:r-l,h:b-t,x:(l+r)/2,y:(t+b)/2,mx:mx/mass,my:my/mass,area}
+}
+function sample(box,size=20,aspect=.3,center=.3,dx=0,dy=0){
+ const {w,h,x,y,mx,my,area}=box, z=Math.max(w,h)/size
+ const sx=z*(w>h?1:Math.max(.79,(w/h)**aspect)),sy=z*(h>w?1:Math.max(.79,(h/w)**aspect))
+ const ox=x+(mx-x)*center-(14+dx)*sx,oy=y+(my-y)*center-(14+dy)*sy
+ let out=new Uint8ClampedArray(784),prev=new Float64Array(29)
+ for(let i=0;i<=28;i++){
+  let last=0
+  for(let j=0;j<=28;j++){
+   let cur=area(ox+j*sx,oy+i*sy),strip=cur-prev[j]
+   if(i&&j)out[(i-1)*28+j-1]=(strip-last)/(sx*sy)
+   last=strip;prev[j]=cur
+  }
+ }
+ return out
+}
+
+function run(){
+ const box=measure()
+ if(!box){reset();return}
+ edge=box.x-box.w/2<=0||box.x+box.w/2>=392||box.y-box.h/2<=0||box.y+box.h/2>=392
+ if(!$('normalize').checked){original();return}
+ const x=sample(box,20,.5,.38)
+ let pix=mini.createImageData(28,28)
+ for(let i=0;i<784;i++)pix.data.set([23,61,51,x[i]],i*4)
+ mini.putImageData(pix,0,0)
+ show(x)
+}
+$('normalize').onchange=run
+$('undo').onclick=()=>{if(historyInk.length){ctx.putImageData(historyInk.pop(),0,0);run()}}
+ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=34;ctx.strokeStyle='#173d33'
+function pos(e){let a=pad.getBoundingClientRect();return [(e.clientX-a.left)*392/a.width,(e.clientY-a.top)*392/a.height]}
+let active=null
+pad.onpointerdown=e=>{
+ if(active!==null||e.button!==0)return
+ active=e.pointerId;pad.setPointerCapture(active)
+ historyInk.push(ctx.getImageData(0,0,392,392))
+ if(historyInk.length>20)historyInk.shift()
+ let [x,y]=pos(e)
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.01,y);ctx.stroke()
+}
+pad.onpointermove=e=>{if(e.pointerId===active){ctx.lineTo(...pos(e));ctx.stroke()}}
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+ if(active!==e.pointerId)return
+ if(e.type==='pointerup'){ctx.lineTo(...pos(e));ctx.stroke()}
+ active=null;run()
+}
+$('clear').onclick=reset
+$('low').onclick=()=>{reset();ctx.beginPath();ctx.moveTo(90,336);ctx.lineTo(196,52);ctx.lineTo(302,336);ctx.moveTo(130,230);ctx.lineTo(262,230);ctx.stroke();run()}
+$('example').onclick=()=>{reset();ctx.beginPath();ctx.moveTo(90,336);ctx.lineTo(196,52);ctx.lineTo(302,336);ctx.moveTo(148,180);ctx.lineTo(244,180);ctx.stroke();run()}
+$('trace').onclick=()=>{
+ reset()
+ ctx.save()
+ ctx.scale(392/420,392/420)
+ ctx.translate(-84,-176)
+ ctx.lineWidth=32*420/392
+ for(const points of [[[168,535],[171,509],[181,466],[194,411],[210,346],[217,309],[218,296],[232,307],[250,349],[276,397],[305,457],[332,523],[359,601]],[[196,441],[230,441],[270,439],[308,435]]]){
+  historyInk.push(ctx.getImageData(0,0,392,392))
+  ctx.beginPath();ctx.moveTo(...points[0])
+  for(const p of points.slice(1))ctx.lineTo(...p)
+  ctx.stroke()
+ }
+ ctx.restore();run()
+}
+switchTo(1)
+</script></html>

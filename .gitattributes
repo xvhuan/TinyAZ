@@ -1,0 +1,4 @@
+* text=auto eol=lf
+Hanzi*.py -text
+v3.py -text
+*.txt text eol=lf

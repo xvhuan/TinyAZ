@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+dataset/
+gzip.zip
+run*.txt
+retrained*.py
+retrained*.py.csv
+.github-account
